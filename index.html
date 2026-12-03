@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dr. Bipul Kumar – Head of AI</title>
+<meta name="description" content="Dr. Bipul Kumar – AI leader and researcher. Building machine learning systems since 2007 across learning to rank, conversational AI, IoT, computer vision, and 3D digital twins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f6f5;
+    --ink: #15242b;
+    --muted: #55666d;
+    --rule: #d3dcdb;
+    --accent: #b0405a;
+    --soft: #e7eeed;
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10191d;
+      --ink: #e6eeec;
+      --muted: #9aabb0;
+      --rule: #26363c;
+      --accent: #ec8296;
+      --soft: #17242a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10191d;
+    --ink: #e6eeec;
+    --muted: #9aabb0;
+    --rule: #26363c;
+    --accent: #ec8296;
+    --soft: #17242a;
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { max-width: 100%; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+
+  /* Header */
+  .site-header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 28px 0 0; flex-wrap: wrap; }
+  .site-name { font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; }
+  .site-nav { display: flex; gap: 22px; flex-wrap: wrap; }
+  .site-nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+  .site-nav a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding: clamp(48px, 8vw, 104px) 0 clamp(56px, 8vw, 96px); }
+  .hero h1 { font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; margin: 0 0 28px; max-width: 11ch; }
+  .lede { font-size: clamp(1.15rem, 1rem + 0.5vw, 1.35rem); line-height: 1.5; margin: 0 0 18px; max-width: 34em; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--rule); max-width: 36em; }
+  .stat-val { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); line-height: 1.2; }
+  .stat-label { font-size: 0.875rem; line-height: 1.4; color: var(--muted); margin-top: 4px; }
+  @media (max-width: 640px) { .hero-stats { grid-template-columns: 1fr; gap: 14px; } }
+  .hero-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 6px; font-weight: 600; text-decoration: none; border: 1.5px solid var(--ink); color: var(--ink); }
+  .btn-primary { background: var(--ink); color: var(--bg); }
+  .btn:hover { text-decoration: none; opacity: 0.88; }
+
+  figure.scope { margin: 0; }
+  .scope svg { display: block; width: 100%; height: auto; }
+  .scope figcaption { color: var(--muted); font-size: 0.875rem; line-height: 1.45; margin-top: 12px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  .scope button { flex: none; font: inherit; font-size: 0.8125rem; font-weight: 600; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 5px; padding: 4px 10px; cursor: pointer; }
+  .scope button:hover { border-color: var(--ink); }
+
+  /* Sections */
+  section { padding: clamp(48px, 7vw, 88px) 0; border-top: 1px solid var(--rule); }
+  h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 750; margin: 0 0 12px; }
+  .section-intro { color: var(--muted); margin: 0 0 40px; max-width: 40em; }
+  h3 { font-size: 1.125rem; line-height: 1.3; margin: 0 0 8px; font-weight: 700; }
+
+  /* Lineage timeline */
+  .lineage { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+  .lineage li { position: relative; padding: 26px 18px 0 0; }
+  .lineage li::before { content: ""; position: absolute; top: -8px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink); }
+  .lineage li:first-child::before { background: var(--accent); border-color: var(--accent); }
+  .lineage li:last-child::before { background: var(--ink); }
+  .year { font-size: clamp(1.2rem, 1.35vw, 1.5rem); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; margin-bottom: 10px; }
+  .lineage li:first-child .year { color: var(--accent); }
+  .lineage h3 { font-size: 1rem; margin-bottom: 6px; }
+  .lineage p { margin: 0; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+  @media (max-width: 980px) {
+    .lineage { grid-template-columns: 1fr; border-top: 0; border-left: 2px solid var(--ink); margin-left: 7px; }
+    .lineage li { padding: 0 0 30px 28px; }
+    .lineage li:last-child { padding-bottom: 0; }
+    .lineage li::before { top: 4px; left: -8px; }
+    .lineage p { max-width: 36em; }
+  }
+
+  /* Pillars */
+  .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
+  .pillar { border-top: 1px solid var(--ink); padding-top: 18px; }
+  .pillar h3 { font-size: 1.35rem; letter-spacing: -0.01em; }
+  .pillar p { margin: 0; color: var(--muted); }
+
+  /* Work */
+  .work { list-style: none; margin: 0; padding: 0; }
+  .work li { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 12px clamp(24px, 4vw, 64px); padding: 26px 0; border-top: 1px solid var(--rule); }
+  .work .when { display: block; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+  .work p { margin: 0; max-width: 40em; }
+  .work .fact { display: block; margin-top: 8px; color: var(--accent); font-weight: 600; font-size: 0.9375rem; }
+
+  /* Research */
+  .research { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 12px clamp(24px, 4vw, 64px); }
+  .research blockquote { margin: 0; font-size: clamp(1.2rem, 1rem + 0.7vw, 1.5rem); line-height: 1.45; font-weight: 500; letter-spacing: -0.005em; max-width: 30em; }
+  .citation { color: var(--muted); margin: 20px 0 0; font-size: 0.9375rem; max-width: 40em; }
+
+  /* Contact */
+  .contact { background: var(--soft); border-top: 0; }
+  .contact .big { font-size: clamp(1.4rem, 1rem + 2vw, 2.4rem); font-weight: 700; letter-spacing: -0.02em; word-break: break-word; }
+  .contact-links { list-style: none; padding: 0; margin: 28px 0 0; display: flex; gap: 12px 28px; flex-wrap: wrap; font-weight: 600; }
+  footer { padding: 28px 0 40px; color: var(--muted); font-size: 0.875rem; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; }
+    figure.scope { max-width: 440px; }
+    .pillars { grid-template-columns: 1fr; }
+    .work li, .research { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <a class="site-name" href="#top">Dr. Bipul Kumar</a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#path">Path</a>
+      <a href="#work">Work</a>
+      <a href="#research">Research</a>
+      <a href="blog/">Writing</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>I’ve trained models since 2007.</h1>
+        <p class="lede">Today I’m Head of AI at Kaliber Labs, leading research and engineering that turns machine learning ideas into patents and clinical AI products — from 3D digital-twin surgery to multimodal foundation models.</p>
+        <div class="hero-stats" aria-label="Career highlights">
+          <div>
+            <div class="stat-val">19+ years</div>
+            <div class="stat-label">Building ML systems, from scratch C++ to LLM post-training</div>
+          </div>
+          <div>
+            <div class="stat-val">Patents &amp; research</div>
+            <div class="stat-label">Peer-reviewed ML research &amp; patented clinical AI systems</div>
+          </div>
+          <div>
+            <div class="stat-val">6 domains</div>
+            <div class="stat-label">Semiconductors &amp; power, IoT, computer vision, enterprise NLP, 3D surgical AI &amp; agentic harness engineering</div>
+          </div>
+        </div>
+        <div class="hero-links">
+          <a class="btn btn-primary" href="mailto:bippthk22@gmail.com">Email me</a>
+          <a class="btn" href="https://www.linkedin.com/in/bipul-kumar-6b510a33/" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+
+      <figure class="scope">
+        <svg id="scope" viewBox="0 0 400 400" role="img" aria-labelledby="scope-title">
+          <title id="scope-title">Animated 3D digital-twin wireframe surface mesh paired with rotating spatial and latent alignment vectors.</title>
+          <rect x="12" y="12" width="376" height="376" rx="20" fill="var(--soft)" stroke="var(--rule)" stroke-width="1.5"/>
+          <g stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 4" opacity="0.8">
+            <line x1="200" y1="36" x2="200" y2="364"/>
+            <line x1="36" y1="200" x2="364" y2="200"/>
+          </g>
+          <g id="meshLines" fill="none" stroke="var(--muted)" stroke-width="1.15" stroke-opacity="0.55"></g>
+          <g id="meshNodes" fill="var(--ink)" fill-opacity="0.38"></g>
+          <g id="latentAxes"></g>
+          <circle cx="200" cy="200" r="3.5" fill="var(--ink)"/>
+          <text x="28" y="42" fill="var(--muted)" font-size="11.5" font-weight="600" font-family="Schibsted Grotesk, system-ui, sans-serif">3D digital twin</text>
+          <text x="372" y="372" text-anchor="end" fill="var(--accent)" font-size="11.5" font-weight="600" font-family="Schibsted Grotesk, system-ui, sans-serif">cos θ alignment</text>
+        </svg>
+        <figcaption>
+          <span>3D spatial modeling and vector alignment — connecting digital-twin geometry with my research in learning to rank.</span>
+          <button type="button" id="motionToggle" aria-pressed="false">Pause</button>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section id="path" aria-labelledby="path-h">
+      <h2 id="path-h">The path, 2007 to now</h2>
+      <p class="section-intro">Engineering first, then research, then products. Each step added a layer: building models, running production, and shipping AI under regulation.</p>
+      <ol class="lineage">
+        <li>
+          <div class="year">2007</div>
+          <h3>First ML models in C++</h3>
+          <p>Trained defect-detection models from scratch in C++ for integrated circuits, for my B.Tech dissertation at SRM.</p>
+        </li>
+        <li>
+          <div class="year">2008</div>
+          <h3>Production engineer, BHEL</h3>
+          <p>Four years in production engineering for electrical power transformers: planning, process control and quality.</p>
+        </li>
+        <li>
+          <div class="year">2012</div>
+          <h3>PhD, IIM Ranchi</h3>
+          <p>Doctoral research in learning to rank and personalization: cosine-based latent factor models (RankCos) learned from user preferences.</p>
+        </li>
+        <li>
+          <div class="year">2016</div>
+          <h3>Freelance AI, Rasa chatbots</h3>
+          <p>Built Rasa-based conversational AI chatbots to query, track, and manage enterprise assets through natural-language workflows.</p>
+        </li>
+        <li>
+          <div class="year">2017</div>
+          <h3>Data scientist, Kovid Analytics</h3>
+          <p>Built energy-saving IoT optimization modules for commercial buildings alongside applied computer vision systems.</p>
+        </li>
+        <li>
+          <div class="year">2017–19</div>
+          <h3>AI scientist, Kaliber Labs</h3>
+          <p>Real-time computer vision, video understanding, and low-latency edge inference for healthcare.</p>
+        </li>
+        <li>
+          <div class="year">2019–now</div>
+          <h3>Build · Head of AI</h3>
+          <p>Building the AI research and platform team at Kaliber Labs — translating R&amp;D into patents, 3D digital-twin navigation, and production systems.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="how-h">
+      <h2 id="how-h">Where I work: technology, product and process</h2>
+      <p class="section-intro">Most AI leaders come from one of these. I’ve worked across all three — from mathematical formulation to shipping regulated systems.</p>
+      <div class="pillars">
+        <div class="pillar">
+          <h3>Technology</h3>
+          <p>Still hands-on. I work on preference tuning and learning to rank for LLMs, post-train multimodal models, design agentic harness engineering workflows, and build 3D spatial computer vision on edge hardware.</p>
+        </div>
+        <div class="pillar">
+          <h3>Product</h3>
+          <p>I take ideas from open-ended research to patented, research-driven products: problem framing, domain validation, deployment, and continuous improvement.</p>
+        </div>
+        <div class="pillar">
+          <h3>Process</h3>
+          <p>High-stakes AI needs a disciplined operating system: scalable data and annotation workflows, versioned datasets and experiments, and automated evaluation in CI.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" aria-labelledby="work-h">
+      <h2 id="work-h">Selected work</h2>
+      <p class="section-intro">Highlights across my research, consulting, and industry leadership. Current healthcare work is kept high-level where proprietary or under regulatory review.</p>
+      <ul class="work">
+        <li>
+          <div><h3>3D navigation with surgical digital twins</h3><span class="when">2019 – present · Kaliber Labs</span></div>
+          <p>Spatial computer vision and 3D anatomical digital twins that map pre-operative imaging to live intra-operative guidance, alongside multimodal AI research and patented clinical workflows.<span class="fact">Patents &amp; research-driven clinical AI</span></p>
+        </li>
+        <li>
+          <div><h3>Learning to rank meets LLM post-training</h3><span class="when">PhD Research &amp; Open Source</span></div>
+          <p>During my PhD at IIM Ranchi, I developed RankCos, a cosine-based latent factor loss for ranking recommendations. Today I extend the same listwise ranking geometry to Group Relative Policy Optimization (GRPO) for language models.<span class="fact">Published in Operational Research (Springer) · Open-source PyTorch port</span></p>
+        </li>
+        <li>
+          <div><h3>Energy-saving IoT &amp; computer vision</h3><span class="when">2017 · Kovid Analytics</span></div>
+          <p>Machine learning modules over IoT sensor streams to cut energy consumption in commercial buildings, paired with applied computer vision pipelines.<span class="fact">IoT optimization &amp; applied computer vision</span></p>
+        </li>
+        <li>
+          <div><h3>Conversational AI for asset workflows</h3><span class="when">2016 · Independent / Freelance</span></div>
+          <p>End-to-end dialogue systems built on Rasa for enterprise asset management — intent pipelines, entity extraction, and action servers integrated with asset records.<span class="fact">Rasa NLU &amp; dialogue management</span></p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="research" aria-labelledby="research-h">
+      <div class="research">
+        <div>
+          <h2 id="research-h">Research</h2>
+        </div>
+        <div>
+          <blockquote>During my PhD I optimized ranking losses learned from user preferences. The same family of ideas now drives reward modeling and preference tuning for large language models.</blockquote>
+          <p class="citation">Kumar, B. and Bala, P. K. (2020). <a href="https://ideas.repec.org/a/spr/operea/v20y2020i1d10.1007_s12351-017-0325-6.html" rel="noopener">Cosine based latent factor model for ranking the recommendation</a>. <em>Operational Research</em> (Springer), 20(1), 297–317. More on <a href="https://scholar.google.com/citations?user=Q8Pw6HgAAAAJ&amp;hl=en" rel="noopener">Google Scholar</a>.</p>
+          <p class="citation">Code: <a href="https://github.com/bipulkumar22/ideas/tree/main/ltr-meets-grpo" rel="noopener">LTR meets GRPO</a> (in <a href="https://github.com/bipulkumar22/ideas" rel="noopener">ideas</a>), which brings this ranking loss into LLM training.</p>
+        </div>
+      </div>
+    </section>
+    <section id="writing" aria-labelledby="writing-h">
+      <h2 id="writing-h">Writing</h2>
+      <p class="section-intro">Tutorials on the ideas behind my work, written to be read without a PhD.</p>
+      <ul class="work">
+        <!-- WRITING-LIST: the write-tutorial-post skill adds one <li> per post here, newest first -->
+        <li>
+          <div><h3><a href="blog/ltr-meets-grpo/">Training an LLM is a learning-to-rank problem</a></h3><span class="when">3 December 2026</span></div>
+          <p>GRPO, the method behind today’s reasoning models, quietly reuses an idea from recommender systems. Here is the link, and a one-line change it suggests.</p>
+        </li>
+      </ul>
+      <p><a href="blog/">All posts</a></p>
+    </section>
+  </main>
+</div>
+
+<section id="contact" class="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <h2 id="contact-h">Open to leadership roles where technology and product meet</h2>
+    <p class="section-intro">Based in Hyderabad, India. The quickest way to reach me is email.</p>
+    <a class="big" href="mailto:bippthk22@gmail.com">bippthk22@gmail.com</a>
+    <ul class="contact-links">
+      <li><a href="https://www.linkedin.com/in/bipul-kumar-6b510a33/" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/bipulkumar22" rel="noopener">GitHub</a></li>
+      <li><a href="https://scholar.google.com/citations?user=Q8Pw6HgAAAAJ&amp;hl=en" rel="noopener">Google Scholar</a></li>
+    </ul>
+  </div>
+</section>
+
+<div class="wrap"><footer>© 2026 Bipul Kumar</footer></div>
+
+<script>
+(function () {
+  var svg = document.getElementById('scope');
+  if (!svg) return;
+  var meshLinesG = document.getElementById('meshLines');
+  var meshNodesG = document.getElementById('meshNodes');
+  var axesG = document.getElementById('latentAxes');
+  var toggle = document.getElementById('motionToggle');
+  var NS = 'http://www.w3.org/2000/svg';
+  var G = 9;
+
+  var rowPaths = [];
+  var colPaths = [];
+  for (var i = 0; i < G; i++) {
+    var rp = document.createElementNS(NS, 'polyline');
+    var cp = document.createElementNS(NS, 'polyline');
+    meshLinesG.appendChild(rp);
+    meshLinesG.appendChild(cp);
+    rowPaths.push(rp);
+    colPaths.push(cp);
+  }
+
+  var nodes = [];
+  for (var r = 0; r < G; r++) {
+    for (var c = 0; c < G; c++) {
+      var dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('r', (r === 4 && c === 4) ? '2.5' : '1.6');
+      meshNodesG.appendChild(dot);
+      nodes.push(dot);
+    }
+  }
+
+  var vecDefs = [
+    { phi: 0.35, tilt: 0.45, len: 1.05, accent: true },
+    { phi: 0.82, tilt: 0.28, len: 0.92, accent: true },
+    { phi: 2.35, tilt: -0.35, len: 0.86, accent: false },
+    { phi: -1.65, tilt: 0.55, len: 0.78, accent: false }
+  ];
+  var vecEls = vecDefs.map(function (v) {
+    var line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', '200');
+    line.setAttribute('y1', '200');
+    line.setAttribute('stroke', v.accent ? 'var(--accent)' : 'var(--ink)');
+    line.setAttribute('stroke-width', v.accent ? '2.4' : '1.5');
+    line.setAttribute('stroke-opacity', v.accent ? '0.95' : '0.5');
+    line.setAttribute('stroke-linecap', 'round');
+    var tip = document.createElementNS(NS, 'circle');
+    tip.setAttribute('r', v.accent ? '4' : '2.8');
+    tip.setAttribute('fill', v.accent ? 'var(--accent)' : 'var(--ink)');
+    tip.setAttribute('fill-opacity', v.accent ? '0.95' : '0.65');
+    axesG.appendChild(line);
+    axesG.appendChild(tip);
+    return { line: line, tip: tip };
+  });
+  var arcEl = document.createElementNS(NS, 'path');
+  arcEl.setAttribute('fill', 'none');
+  arcEl.setAttribute('stroke', 'var(--accent)');
+  arcEl.setAttribute('stroke-width', '1.8');
+  arcEl.setAttribute('stroke-dasharray', '4 3');
+  axesG.appendChild(arcEl);
+
+  function project(x, y, z, yaw, pitch) {
+    var cy = Math.cos(yaw), sy = Math.sin(yaw);
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var x1 = x * cy - z * sy;
+    var z1 = x * sy + z * cy;
+    var y2 = y * cp - z1 * sp;
+    var z2 = y * sp + z1 * cp;
+    var s = 265 / (3.4 + z2);
+    return [200 + x1 * s, 200 + y2 * s];
+  }
+
+  function draw(t) {
+    var yaw = t * 0.42;
+    var pitch = 0.52 + 0.14 * Math.sin(t * 0.3);
+    var grid = [];
+    for (var r = 0; r < G; r++) {
+      var row = [];
+      for (var c = 0; c < G; c++) {
+        var u = (c / (G - 1)) * 2 - 1;
+        var v = (r / (G - 1)) * 2 - 1;
+        var d2 = u * u + v * v;
+        var z = 0.42 * Math.exp(-1.9 * d2) * Math.cos(1.6 * u - t * 0.7) + 0.16 * Math.sin(2.4 * v + t * 0.5);
+        var pt = project(u * 1.15, v * 1.15, z - 0.15, yaw, pitch);
+        row.push(pt);
+        var dot = nodes[r * G + c];
+        dot.setAttribute('cx', pt[0].toFixed(1));
+        dot.setAttribute('cy', pt[1].toFixed(1));
+      }
+      grid.push(row);
+      rowPaths[r].setAttribute('points', row.map(function (p) {
+        return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+      }).join(' '));
+    }
+    for (var c = 0; c < G; c++) {
+      var colPts = [];
+      for (var r = 0; r < G; r++) {
+        colPts.push(grid[r][c][0].toFixed(1) + ',' + grid[r][c][1].toFixed(1));
+      }
+      colPaths[c].setAttribute('points', colPts.join(' '));
+    }
+
+    var tip0 = null, tip1 = null;
+    vecDefs.forEach(function (v, idx) {
+      var a = v.phi + (idx === 1 ? -0.18 * Math.sin(t * 0.7) : 0.12 * Math.cos(t * 0.5 + idx));
+      var vx = v.len * Math.cos(v.tilt) * Math.cos(a);
+      var vy = v.len * Math.sin(v.tilt);
+      var vz = v.len * Math.cos(v.tilt) * Math.sin(a);
+      var p = project(vx, vy, vz, yaw, pitch);
+      vecEls[idx].line.setAttribute('x2', p[0].toFixed(1));
+      vecEls[idx].line.setAttribute('y2', p[1].toFixed(1));
+      vecEls[idx].tip.setAttribute('cx', p[0].toFixed(1));
+      vecEls[idx].tip.setAttribute('cy', p[1].toFixed(1));
+      if (idx === 0) tip0 = p;
+      if (idx === 1) tip1 = p;
+    });
+    if (tip0 && tip1) {
+      var m0 = [200 + (tip0[0] - 200) * 0.45, 200 + (tip0[1] - 200) * 0.45];
+      var m1 = [200 + (tip1[0] - 200) * 0.45, 200 + (tip1[1] - 200) * 0.45];
+      arcEl.setAttribute('d', 'M' + m0[0].toFixed(1) + ' ' + m0[1].toFixed(1) + ' Q200 200 ' + m1[0].toFixed(1) + ' ' + m1[1].toFixed(1));
+    }
+  }
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var running = !reduce, t = 0.9, last = null, raf = null, acc = 0;
+
+  function frame(now) {
+    if (!running) { raf = null; return; }
+    if (last === null) last = now;
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now; acc += dt;
+    if (acc >= 1 / 30) {
+      t += acc; acc = 0;
+      draw(t);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function setRunning(on) {
+    running = on;
+    toggle.textContent = on ? 'Pause' : 'Play';
+    toggle.setAttribute('aria-pressed', on ? 'false' : 'true');
+    toggle.setAttribute('aria-label', on ? 'Pause animation' : 'Play animation');
+    if (on && !raf) { last = null; raf = requestAnimationFrame(frame); }
+  }
+
+  draw(t);
+  setRunning(running);
+  toggle.addEventListener('click', function () { setRunning(!running); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && raf) { cancelAnimationFrame(raf); raf = null; }
+    else if (!document.hidden && running && !raf) { last = null; raf = requestAnimationFrame(frame); }
+  });
+})();
+</script>
+</body>
+</html>

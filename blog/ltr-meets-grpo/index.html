@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training an LLM is a learning-to-rank problem – Dr. Bipul Kumar</title>
+<meta name="description" content="GRPO, the method behind today’s reasoning models, quietly reuses an idea from recommender systems. Here is the link, and a one-line change it suggests.">
+<meta property="og:title" content="Training an LLM is a learning-to-rank problem">
+<meta property="og:description" content="GRPO, the method behind today’s reasoning models, quietly reuses an idea from recommender systems. Here is the link, and a one-line change it suggests.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/blog.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <a class="site-name" href="../../">Dr. Bipul Kumar</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../#work">Work</a>
+      <a href="../../#research">Research</a>
+      <a href="../" aria-current="page">Writing</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+  </header>
+
+  <article class="post">
+    <header class="post-head">
+      <h1>Training an LLM is a learning-to-rank problem</h1>
+      <p class="dek">GRPO, the method behind today’s reasoning models, quietly reuses an idea from recommender systems. Here is the link, and a one-line change it suggests.</p>
+      <p class="meta">3 December 2026 · 10 min read · <a href="https://github.com/bipulkumar22/ideas/tree/main/ltr-meets-grpo" rel="noopener">Code on GitHub</a></p>
+    </header>
+
+    <p>In 2016, during my PhD, I wrote a ranking method for movie recommendations in C++. In 2024, researchers began training reasoning language models with Group Relative Policy Optimization (GRPO). Looking at both side by side, I realized they solve the exact same problem with different nouns. This post shows the mathematical link, a one-line change it suggests to GRPO, and the open-source code you can run yourself.</p>
+
+    <h2>Two problems side by side</h2>
+
+    <p>Start with a movie recommender. A user watches four films and gives each a star rating. The recommender assigns a score to each film and learns to place higher-rated films above lower-rated ones.</p>
+
+    <p>Now look at how GRPO trains a large language model (LLM) on math problems. For one question, the model writes a group of several candidate answers. Each answer receives a reward score based on correctness and formatting, and the model learns to prefer the better answers over the worse ones.</p>
+
+    <figure>
+      <img src="same-problem.svg" alt="Side-by-side diagram comparing learning to rank for a recommender user with GRPO training an LLM on a group of sampled answers.">
+      <figcaption>The same structure twice: a query, a list of candidates, a graded label for each, and a model that learns the order.</figcaption>
+    </figure>
+
+    <p>In machine learning, predicting the right order over a list of items is called <strong>learning to rank</strong>. Notice that only the labels change between the two settings.</p>
+
+    <table>
+      <thead>
+        <tr><th>Learning to rank (recommenders)</th><th>GRPO (reasoning LLMs)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>A user</td><td>A question (prompt)</td></tr>
+        <tr><td>The user’s list of movies</td><td>The group of sampled answers</td></tr>
+        <tr><td>Relevance label (from star ratings)</td><td>Reward of each answer</td></tr>
+        <tr><td>Predicted score for a movie</td><td>Model’s log-likelihood of an answer</td></tr>
+      </tbody>
+    </table>
+
+    <h2>My 2016 method in one minute</h2>
+
+    <p>In my doctoral work (<a href="https://ideas.repec.org/a/spr/operea/v20y2020i1d10.1007_s12351-017-0325-6.html" rel="noopener">Kumar and Bala, 2020</a>), we introduced <strong>RankCos</strong>, a cosine-based latent factor model for ranking recommendations. Instead of predicting exact star ratings one movie at a time, RankCos looks at a user’s whole list of items at once.</p>
+
+    <p>Here is the idea. Treat the user’s ratings as one vector of numbers, and the model’s predicted scores as a second vector. A <strong>cosine similarity</strong> measures the angle between two vectors: 1 means they point in the exact same direction, 0 means they are unrelated, and −1 means they point in opposite ways.</p>
+
+    <p>RankCos trains the model by minimizing the negative log of that cosine:</p>
+
+    <pre><code>loss(user) = -log cos(relevance, scores)</code></pre>
+
+    <p>Take a concrete example with four movies. Suppose the true relevance scores from star ratings (5, 4, 3, and 2 stars) are <code>[1.0, 0.9, 0.3, 0.2]</code>. Look at what happens to the RankCos loss across four different score lists from a model:</p>
+
+    <table>
+      <thead>
+        <tr><th>Model score list</th><th>Numbers</th><th>RankCos loss</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Right order</td><td><code>[0.8, 0.7, 0.2, 0.1]</code></td><td>0.0020</td></tr>
+        <tr><td>Right order, 5× bigger</td><td><code>[4.0, 3.5, 1.0, 0.5]</code></td><td>0.0020</td></tr>
+        <tr><td>Top two swapped</td><td><code>[0.7, 0.8, 0.2, 0.1]</code></td><td>0.0086</td></tr>
+        <tr><td>Upside down</td><td><code>[0.1, 0.2, 0.7, 0.8]</code></td><td>0.8449</td></tr>
+      </tbody>
+    </table>
+
+    <p>Multiplying every score by five leaves the loss completely unchanged at <code>0.0020</code>. Swapping the top two movies raises it to <code>0.0086</code>. Flipping the order upside down pushes it up to <code>0.8449</code>.</p>
+
+    <p>That gives us the core property of RankCos. Because a cosine divides out the length of both vectors, only the order and relative spacing of the scores matter, never their raw size.</p>
+
+    <h2>GRPO already uses a cosine</h2>
+
+    <p>Now let us switch to the LLM side. In GRPO, the model generates <code>G</code> answers for one prompt, and we compute an <strong>advantage</strong> for each answer. Positive advantage tells training to raise that answer’s probability; negative advantage tells training to push it down.</p>
+
+    <p>Standard GRPO computes the advantage by subtracting the group mean and dividing by the standard deviation:</p>
+
+    <pre><code>advantage = (reward - mean(reward)) / std(reward)</code></pre>
+
+    <p>Look at what subtracting the mean and dividing by the standard deviation does geometrically. If you center any list around zero and scale it to unit length, dividing by its sample standard deviation scales every non-flat reward list to the exact same length: <code>√(G − 1)</code>.</p>
+
+    <p>Let us check that with six answers (<code>A</code> through <code>F</code>) to one math question. Suppose their rewards are <code>[4.0, 4.0, 2.0, 1.0, 0.5, 0.0]</code>. The standard GRPO advantages are <code>[1.195, 1.195, 0.048, -0.526, -0.812, -1.099]</code>.</p>
+
+    <p>The Euclidean length of that advantage vector is <code>2.2361</code>, which equals <code>√(6 − 1) = √5 = 2.2361</code>. Written in vector form, GRPO’s advantage is literally <code>√(G − 1) × unit(reward)</code>, where <code>unit(x)</code> centers a list and divides by its length.</p>
+
+    <p>In one sentence: GRPO applies the cosine normalization idea to the rewards, while RankCos applies it to the model’s scores as well.</p>
+
+    <h2>Where they differ, and the one-line change</h2>
+
+    <p>Why does normalizing the model’s scores too matter? Standard GRPO maximizes the dot product between the normalized reward advantage and the model’s log-likelihoods. A dot product has no ceiling: even after the model ranks the best answer first, GRPO keeps pushing up the probability of answers the model already likes.</p>
+
+    <p>Recent research calls this GRPO’s <strong>rank bias</strong> (<a href="https://arxiv.org/abs/2506.02355" rel="noopener">He, Fried, and Welleck, EMNLP 2025</a>). By repeatedly reinforcing already-likely completions, GRPO sharpens the model around one or two familiar solution paths. That often helps single-sample greedy decoding, yet it can shrink diversity when you sample multiple attempts.</p>
+
+    <p>RankCos behaves differently because a cosine stops growing once the score list points in the same direction as the reward list. If we define each answer’s “score” as its mean token log-likelihood under the current model, the gradient of the cosine objective <code>ρ = unit(reward) · unit(loglik)</code> has a clean geometric form. It is the standard GRPO advantage with its component along the model’s current ranking subtracted out:</p>
+
+    <pre><code>def rankcos_advantage(rewards, scores, lam=1.0, eps=1e-6):
+    a_grpo = grpo_advantage(rewards, eps)
+    s_hat, _ = _unit_centred(scores.detach().to(rewards.dtype), eps)
+    along = (a_grpo * s_hat).sum(dim=1, keepdim=True)
+    adv = a_grpo - lam * along * s_hat
+    flat = rewards.std(dim=1, keepdim=True) &lt;= eps
+    return torch.where(flat, torch.zeros_like(adv), adv), rank_agreement(rewards, scores)</code></pre>
+
+    <p>Here <code>lam</code> (written λ) is a single knob between 0 and 1. Setting <code>lam = 0</code> recovers plain GRPO. Setting <code>lam = 1</code> gives pure RankCos, removing the entire push along the model’s existing ranking direction.</p>
+
+    <p>Let us plug real numbers into those six answers. Suppose the model’s mean token log-likelihoods are <code>[-0.2, -1.6, -0.4, -1.4, -0.9, -1.2]</code>. Answers <code>A</code> and <code>B</code> both get the full reward of <code>4.0</code>, yet the model already finds <code>A</code> likely (<code>-0.2</code>) and <code>B</code> very unlikely (<code>-1.6</code>). The agreement between model and reward is <code>ρ = 0.22</code>.</p>
+
+    <table>
+      <thead>
+        <tr><th>Answer</th><th>Reward</th><th>Model loglik</th><th>GRPO</th><th>RankCos (λ = 1)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>A (correct, already likely)</td><td>4.0</td><td>-0.2</td><td>+1.19</td><td>+0.90</td></tr>
+        <tr><td>B (correct, unlikely)</td><td>4.0</td><td>-1.6</td><td>+1.19</td><td>+1.45</td></tr>
+        <tr><td>C (half right, quite likely)</td><td>2.0</td><td>-0.4</td><td>+0.05</td><td>-0.17</td></tr>
+        <tr><td>D (weak, unlikely)</td><td>1.0</td><td>-1.4</td><td>-0.53</td><td>-0.35</td></tr>
+        <tr><td>E (poor, mid likelihood)</td><td>0.5</td><td>-0.9</td><td>-0.81</td><td>-0.83</td></tr>
+        <tr><td>F (useless, unlikely)</td><td>0.0</td><td>-1.2</td><td>-1.10</td><td>-1.00</td></tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <img src="figure-1.png" alt="Grouped bar chart comparing GRPO and RankCos advantages across answers A through F.">
+      <figcaption>How hard each answer is pushed up (+) or down (−). Notice A drops from +1.19 to +0.90, B rises from +1.19 to +1.45, and C flips from +0.05 to −0.17.</figcaption>
+    </figure>
+
+    <p>Look at those three shifts. For <code>A</code>, which is correct and already likely, RankCos softens the push from <code>+1.19</code> to <code>+0.90</code>. For <code>B</code>, which is equally correct yet rare under the model, RankCos pushes harder, up from <code>+1.19</code> to <code>+1.45</code>. For <code>C</code>, which is only half right yet liked by the model, RankCos flips the advantage from <code>+0.05</code> to <code>-0.17</code>.</p>
+
+    <p>In short, RankCos spends the learning signal where the model’s ranking and the reward disagree.</p>
+
+    <h2>The honest part: what the toy shows</h2>
+
+    <p>Before running a full language model, it helps to test the update rule on a six-answer toy model where a single softmax vector chooses among <code>A</code> through <code>F</code>. Because this toy can re-order its six answers in one gradient step, it exposes the limits of pure ranking cleanly.</p>
+
+    <figure>
+      <img src="figure-2.png" alt="Two line charts comparing expected reward and entropy over 300 steps for GRPO, RankCos lambda=0.5, and RankCos lambda=1.">
+      <figcaption>Toy softmax experiment over 300 steps. GRPO maximizes expected reward by collapsing entropy onto the top two answers; pure RankCos (λ = 1) fixes the order and stops early; λ = 0.5 sits in between.</figcaption>
+    </figure>
+
+    <p>Look closely at what happens in the toy:</p>
+
+    <ul>
+      <li><strong>GRPO</strong> drives probability mass onto the two tied top answers (<code>A</code> and <code>B</code>) and drops everything else. Expected reward hits the ceiling while diversity falls to a coin flip.</li>
+      <li><strong>RankCos (λ = 1)</strong> aligns the ranking order almost right away and then stops updating once <code>ρ</code> approaches 1. That behavior is ideal when you only need a ranked list in a recommender, yet too timid if you sample just one answer at inference time.</li>
+      <li><strong>RankCos (λ = 0.5)</strong> sits in between, continuing to sharpen probability toward high-reward answers without collapsing as aggressively.</li>
+    </ul>
+
+    <p>A real LLM differs from the toy in one vital way. Its log-likelihoods come from billions of shared weights rather than six independent logits, so it cannot snap to <code>ρ = 1</code> in a few steps. Even so, the toy reveals the exact trade-off we need to measure on real benchmarks: greedy accuracy (when you take one best answer) versus <strong>pass@k</strong> (the fraction of questions where at least one of <code>k</code> sampled answers is correct).</p>
+
+    <p>There are also clear limits to this analogy. First, using the mean token log-likelihood as an answer’s “score” is a design choice; summing token log-likelihoods instead would penalize longer reasoning chains differently. Second, our training script updates once per sampled batch with no clipping, keeping the comparison clean at the cost of differing from multi-epoch PPO setups.</p>
+
+    <h2>The experiment</h2>
+
+    <p>To test whether RankCos preserves answer diversity on real math problems without sacrificing single-answer accuracy, we compare four advantage rules on the public <a href="https://huggingface.co/datasets/openai/gsm8k" rel="noopener">GSM8K</a> grade-school math dataset:</p>
+
+    <ul>
+      <li><strong>GRPO</strong> (standard group mean and standard deviation normalization)</li>
+      <li><strong>Dr. GRPO</strong> (group centering without dividing by standard deviation)</li>
+      <li><strong>RankCos (λ = 1)</strong> (pure ranking direction projection)</li>
+      <li><strong>RankCos (λ = 0.5)</strong> (halfway blend between GRPO and RankCos)</li>
+    </ul>
+
+    <p>Everything else stays identical across runs: <code>Qwen/Qwen2.5-1.5B-Instruct</code> loaded in 4-bit via Unsloth with LoRA (rank 16), 8 sampled answers per question, 4 prompts per step for 300 steps, and zero KL penalty, run on <strong>1 seed (<code>seed = 0</code>)</strong>. We evaluate greedy accuracy on 200 GSM8K test questions and <code>pass@8</code> on 100 test questions, while logging rank agreement <code>ρ</code> at every step (<code>0.0%</code> initial greedy accuracy reflects strict XML answer-tag extraction before training).</p>
+
+    <table>
+      <thead>
+        <tr><th>Method (1 seed)</th><th>Greedy accuracy (start → end)</th><th>pass@8 (start → end)</th><th>Final ρ</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>GRPO</td><td>0.0% → 67.0%</td><td>11.0% → 84.0%</td><td>0.31</td></tr>
+        <tr><td>Dr. GRPO</td><td>0.0% → 62.0%</td><td>11.0% → 83.0%</td><td>0.26</td></tr>
+        <tr><td>RankCos (λ = 1)</td><td>0.0% → 65.0%</td><td>11.0% → 88.0%</td><td>0.39</td></tr>
+        <tr><td>RankCos (λ = 0.5)</td><td>0.0% → 69.0%</td><td>11.0% → 89.0%</td><td>0.30</td></tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <img src="results.png" alt="Four-panel chart comparing GRPO, Dr. GRPO, RankCos lambda=1, and RankCos lambda=0.5 across 300 steps on GSM8K.">
+      <figcaption>GSM8K training and evaluation curves on Qwen2.5-1.5B-Instruct (Unsloth 4-bit, LoRA rank 16, 300 steps, 1 seed): greedy test accuracy, pass@8, smoothed training reward, and rank agreement ρ.</figcaption>
+    </figure>
+
+    <p>This single-seed run is <strong>preliminary</strong> — multi-seed runs are needed before drawing firm conclusions. Both RankCos runs held higher <code>pass@8</code> than standard GRPO (<code>88.0%</code> for <code>λ = 1</code> and <code>89.0%</code> for <code>λ = 0.5</code>, versus <code>84.0%</code> for GRPO and <code>83.0%</code> for Dr. GRPO). Pure RankCos (<code>λ = 1</code>) reached the highest rank agreement (<code>ρ = 0.39</code> vs. <code>0.31</code>) while trailing GRPO by two points on greedy accuracy (<code>65.0%</code> vs. <code>67.0%</code>), matching the toy intuition that a pure ranking loss slows down once order agrees. Blending halfway (<code>λ = 0.5</code>) gave the strongest trade-off on this seed, reaching <code>69.0%</code> greedy accuracy alongside <code>89.0%</code> <code>pass@8</code>; full per-step logs are saved under <a href="https://github.com/bipulkumar22/ideas/tree/main/ltr-meets-grpo/results" rel="noopener"><code>results/</code></a>.</p>
+
+    <h2>Try it yourself</h2>
+
+    <p>Every claim and chart in this post is backed by unit tests in the <a href="https://github.com/bipulkumar22/ideas/tree/main/ltr-meets-grpo" rel="noopener">LTR meets GRPO folder</a> inside my <a href="https://github.com/bipulkumar22/ideas" rel="noopener">ideas repository</a>, including a check that verifies our PyTorch RankCos port agrees with the 2016 C++ gradients to 8 decimal places (<a href="https://github.com/drbipul/my-phd-work/tree/master/phd/Projects/rankcos" rel="noopener">original C++ code</a>).</p>
+
+    <p>You can run the tests and walkthrough notebook on any laptop CPU in under a minute:</p>
+
+    <pre><code>git clone https://github.com/bipulkumar22/ideas.git
+cd ideas/ltr-meets-grpo
+pip install -r requirements.txt
+pytest -q
+jupyter notebook notebooks/01_ltr_meets_grpo.ipynb</code></pre>
+
+    <p>To run the GSM8K comparison on an NVIDIA GPU with Unsloth:</p>
+
+    <pre><code>EXTRA="--use-unsloth --load-in-4bit" bash run_all.sh</code></pre>
+
+    <h2>Related work</h2>
+
+    <ul>
+      <li><strong>RankCos (2020):</strong> Kumar and Bala, <a href="https://ideas.repec.org/a/spr/operea/v20y2020i1d10.1007_s12351-017-0325-6.html" rel="noopener">Cosine based latent factor model for ranking the recommendation</a>, <em>Operational Research</em>.</li>
+      <li><strong>GRPO:</strong> Shao et al., <a href="https://arxiv.org/abs/2402.03300" rel="noopener">DeepSeekMath</a>, 2024.</li>
+      <li><strong>Dr. GRPO:</strong> Liu et al., <a href="https://arxiv.org/abs/2503.20783" rel="noopener">Understanding R1-Zero-Like Training</a>, 2025.</li>
+      <li><strong>GRPO’s rank bias:</strong> He, Fried, and Welleck, <a href="https://arxiv.org/abs/2506.02355" rel="noopener">Rewarding the Unlikely</a>, EMNLP 2025.</li>
+      <li><strong>Group standard deviation identity:</strong> Bay and Yearick, <a href="https://arxiv.org/abs/2607.00152" rel="noopener">The Group-Standard-Deviation Identity</a>, 2026.</li>
+      <li><strong>GRPO applied to learning to rank:</strong> <a href="https://arxiv.org/abs/2208.07563" rel="noopener">Reinforcement Learning to Rank Using Coarse-grained Rewards</a>, 2022.</li>
+    </ul>
+
+    <p>Older ideas from ranking and recommender systems still have a lot to offer modern language model training. If you spot a gap in the math, try another reward definition, or run RankCos on a larger model, I would love to hear from you at <a href="mailto:bippthk22@gmail.com">bippthk22@gmail.com</a>.</p>
+
+    <footer class="post-foot">
+      <p>Written by Dr. Bipul Kumar, Head of AI at Kaliber Labs. Questions or corrections: <a href="mailto:bippthk22@gmail.com">bippthk22@gmail.com</a>.</p>
+      <p><a href="../">More writing</a></p>
+    </footer>
+  </article>
+  <footer>© 2026 Bipul Kumar</footer>
+</div>
+</body>
+</html>

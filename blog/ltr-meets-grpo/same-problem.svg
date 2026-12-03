@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="880" height="300" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b6b6b"/>
+    </marker>
+  </defs>
+
+  <!-- row labels -->
+  <text x="20" y="92" font-size="15" font-weight="700" fill="#1f1f1f">Learning to rank</text>
+  <text x="20" y="112" font-size="12" fill="#6b6b6b">RankCos, 2016</text>
+  <text x="20" y="222" font-size="15" font-weight="700" fill="#1f1f1f">LLM training</text>
+  <text x="20" y="242" font-size="12" fill="#6b6b6b">GRPO, 2024</text>
+
+  <!-- column headers -->
+  <g font-size="12" fill="#6b6b6b" text-anchor="middle">
+    <text x="245" y="40">one query</text>
+    <text x="425" y="40">a list of candidates</text>
+    <text x="605" y="40">a graded label each</text>
+    <text x="785" y="40">learn the order</text>
+  </g>
+
+  <!-- LTR row -->
+  <g font-size="13" fill="#1f1f1f" text-anchor="middle">
+    <rect x="180" y="72" width="130" height="50" rx="8" fill="#e8f1fc" stroke="#257de0"/>
+    <text x="245" y="102">a user</text>
+    <rect x="360" y="72" width="130" height="50" rx="8" fill="#e8f1fc" stroke="#257de0"/>
+    <text x="425" y="102">movies they rated</text>
+    <rect x="540" y="72" width="130" height="50" rx="8" fill="#e8f1fc" stroke="#257de0"/>
+    <text x="605" y="96">relevance</text>
+    <text x="605" y="113" font-size="11" fill="#6b6b6b">from star ratings</text>
+    <rect x="720" y="72" width="140" height="50" rx="8" fill="#e8f1fc" stroke="#257de0"/>
+    <text x="790" y="96">cosine scores</text>
+    <text x="790" y="113" font-size="11" fill="#6b6b6b">match the ratings</text>
+  </g>
+
+  <!-- GRPO row -->
+  <g font-size="13" fill="#1f1f1f" text-anchor="middle">
+    <rect x="180" y="202" width="130" height="50" rx="8" fill="#e3f7f2" stroke="#00b894"/>
+    <text x="245" y="232">a question</text>
+    <rect x="360" y="202" width="130" height="50" rx="8" fill="#e3f7f2" stroke="#00b894"/>
+    <text x="425" y="232">G sampled answers</text>
+    <rect x="540" y="202" width="130" height="50" rx="8" fill="#e3f7f2" stroke="#00b894"/>
+    <text x="605" y="226">reward</text>
+    <text x="605" y="243" font-size="11" fill="#6b6b6b">correctness + format</text>
+    <rect x="720" y="202" width="140" height="50" rx="8" fill="#e3f7f2" stroke="#00b894"/>
+    <text x="790" y="226">log-likelihoods</text>
+    <text x="790" y="243" font-size="11" fill="#6b6b6b">match the rewards</text>
+  </g>
+
+  <!-- arrows along rows -->
+  <g stroke="#6b6b6b" stroke-width="1.5" marker-end="url(#arr)">
+    <line x1="312" y1="97" x2="356" y2="97"/><line x1="492" y1="97" x2="536" y2="97"/><line x1="672" y1="97" x2="716" y2="97"/>
+    <line x1="312" y1="227" x2="356" y2="227"/><line x1="492" y1="227" x2="536" y2="227"/><line x1="672" y1="227" x2="716" y2="227"/>
+  </g>
+
+  <!-- "same role" links -->
+  <g stroke="#b5b5b5" stroke-width="1.2" stroke-dasharray="4 4">
+    <line x1="245" y1="126" x2="245" y2="198"/><line x1="425" y1="126" x2="425" y2="198"/>
+    <line x1="605" y1="126" x2="605" y2="198"/><line x1="790" y1="126" x2="790" y2="198"/>
+  </g>
+  <text x="520" y="166" font-size="12" fill="#6b6b6b" text-anchor="middle">same role</text>
+</svg>
