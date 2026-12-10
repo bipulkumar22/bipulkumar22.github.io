@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" aria-label="Simple visual ontology for a beagle: Canine connected by is_a, Floppy_Ears connected by has_part, and Tri_Color_Coat connected by has_attribute.">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#55666d"/>
+    </marker>
+    <marker id="arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#b0405a"/>
+    </marker>
+  </defs>
+  <rect width="720" height="270" rx="8" fill="#ffffff"/>
+  <text x="28" y="32" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#15242b">A simple visual ontology: structured facts instead of a lucky guess</text>
+
+  <!-- Central concept: Beagle -->
+  <rect x="278" y="168" width="164" height="48" rx="8" fill="#15242b"/>
+  <text x="360" y="197" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">&lt;answer&gt;beagle&lt;/answer&gt;</text>
+
+  <!-- Top node: CLASS:Canine -->
+  <rect x="278" y="54" width="164" height="42" rx="8" fill="#e7eeed" stroke="#15242b" stroke-width="1.5"/>
+  <text x="360" y="80" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#15242b">[CLASS:Canine]</text>
+
+  <!-- Left node: PART:Floppy_Ears -->
+  <rect x="30" y="106" width="176" height="42" rx="8" fill="#f9edf0" stroke="#b0405a" stroke-width="1.5"/>
+  <text x="118" y="132" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#b0405a">[PART:Floppy_Ears]</text>
+
+  <!-- Right node: ATTR:Tri_Color_Coat -->
+  <rect x="504" y="106" width="186" height="42" rx="8" fill="#f9edf0" stroke="#b0405a" stroke-width="1.5"/>
+  <text x="597" y="132" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#b0405a">[ATTR:Tri_Color_Coat]</text>
+
+  <!-- Arrows -->
+  <line x1="360" y1="168" x2="360" y2="100" stroke="#55666d" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="370" y="138" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#55666d">is_a</text>
+
+  <path d="M278 186 Q205 182 152 152" fill="none" stroke="#b0405a" stroke-width="1.8" marker-end="url(#arr-acc)"/>
+  <text x="166" y="185" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#b0405a">has_part</text>
+
+  <path d="M442 186 Q515 182 568 152" fill="none" stroke="#b0405a" stroke-width="1.8" marker-end="url(#arr-acc)"/>
+  <text x="488" y="185" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#b0405a">has_attribute</text>
+
+  <!-- Footer bar -->
+  <rect x="28" y="230" width="664" height="26" rx="5" fill="#f3f6f5"/>
+  <text x="360" y="247" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#55666d">Each edge is a checkable rule — the model must match class, parts, and traits before naming the answer.</text>
+</svg>

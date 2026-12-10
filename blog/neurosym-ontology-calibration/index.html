@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reasoning and confidence: an AI crossroads – Dr. Bipul Kumar</title>
+<meta name="description" content="Multimodal autoregressive models reason step by step while decision models give honest confidence. Here is how a compact ontology with calibration gives you both.">
+<meta property="og:title" content="Reasoning and confidence: an AI crossroads">
+<meta property="og:description" content="Multimodal autoregressive models reason step by step while decision models give honest confidence. Here is how a compact ontology with calibration gives you both.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/blog.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <a class="site-name" href="../../">Dr. Bipul Kumar</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../../#work">Work</a>
+      <a href="../../#research">Research</a>
+      <a href="../" aria-current="page">Writing</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+  </header>
+
+  <article class="post">
+    <header class="post-head">
+      <h1>Reasoning and confidence: an AI crossroads</h1>
+      <p class="dek">Multimodal autoregressive models reason step by step while decision models give honest confidence. Here is how a compact ontology with calibration gives you both.</p>
+      <p class="meta">10 December 2026 · 8 min read · <a href="https://huggingface.co/bipul22/NeuroSym-system2" rel="noopener">Model on Hugging Face</a></p>
+    </header>
+
+    <p>When you put a vision-language AI into a real product, you want two things at the same time. You want the model to reason carefully through hard images, and you want an honest confidence score so you know when to trust it or ask a human.</p>
+
+    <p>In practice, most teams end up choosing between two designs that pull in opposite directions. In this post, I explain what an <strong>ontology</strong> is with a simple example, compare autoregressive reasoning models against decision models, and show how combining an ontology with <strong>calibration</strong> gives you the best of both — illustrated with my open model <a href="https://huggingface.co/bipul22/NeuroSym-system2" rel="noopener">NeuroSym-system2</a> on Hugging Face.</p>
+
+    <h2>First, what is an ontology?</h2>
+
+    <p>Ignore the academic word for a moment. Imagine you are teaching a child to tell dog breeds apart from photos.</p>
+
+    <p>You do not just point at a photo and repeat the word “beagle” a hundred times. Instead, you connect simple facts: a beagle <em>is a</em> dog, it <em>has</em> long floppy ears, and it often <em>has</em> a tri-color coat.</p>
+
+    <p>An <strong>ontology</strong> is just that structured map written down with clear rules. It defines the categories in a domain and the exact relationships that connect them — like a family tree combined with a checklist of parts and traits.</p>
+
+    <p>In visual recognition, three simple links cover a lot of ground: <code>is_a</code> (what family it belongs to), <code>has_part</code> (what physical parts you can see), and <code>has_attribute</code> (what visual traits stand out).</p>
+
+    <figure>
+      <img src="ontology-tree.svg" alt="Visual ontology showing beagle connected to CLASS:Canine via is_a, PART:Floppy_Ears via has_part, and ATTR:Tri_Color_Coat via has_attribute.">
+      <figcaption>A simple visual ontology for a beagle. Each arrow is an explicit, checkable link between visible evidence and the final label.</figcaption>
+    </figure>
+
+    <h3>Why an ontology can make AI more accurate</h3>
+
+    <p>Without structure, a model has two failure modes. Either it jumps straight from raw pixels to a label — getting fooled by lighting, background, or look-alike objects — or it writes a long paragraph of free-form text that sounds fluent even when its logic drifts.</p>
+
+    <p>An ontology forces the model to check specific visual facts before committing to an answer. If the model spots upright pointed ears, that clue clashes with the ontology rule for a beagle and nudges it toward the right breed.</p>
+
+    <p>It also makes every prediction auditable. Instead of guessing why a model made a mistake, you can inspect the exact three tags it wrote and see which visual clue it misread.</p>
+
+    <h2>Autoregressive tokenization vs. decision models</h2>
+
+    <p>With that picture in mind, look at the two main ways multimodal AI models answer questions about images today.</p>
+
+    <p><strong>Decision models</strong> (often called <strong>System 1</strong> or single-token models) look at an image and output a single answer in one shot. Because the model scores every candidate label at once, its output probability is fast, cheap, and straightforward to calibrate.</p>
+
+    <p>The catch is that a decision model has no scratchpad. When a question requires combining several clues — such as reading a science diagram or comparing parts of two objects — one-shot guessing hits a ceiling.</p>
+
+    <p><strong>Multimodal autoregressive tokenization</strong> works like a language model writing a paragraph. The model reads the image and generates its response one word-piece (<strong>token</strong>) at a time, using every token it just wrote to predict the next one. When it writes out intermediate steps first, we call that <strong>chain-of-thought (CoT)</strong> reasoning.</p>
+
+    <p>Autoregressive CoT models shine on multi-step visual reasoning. Yet they come with two real costs: they often emit hundreds of prose tokens (making them slow and expensive), and they tend to become <strong>overconfident</strong>. Once a model writes two sentences defending a guess, its final token probability often shoots near <code>99%</code> even when the answer is wrong.</p>
+
+    <figure>
+      <img src="three-approaches.svg" alt="Comparison of decision models, autoregressive chain-of-thought models, and calibrated ontology models like NeuroSym-system2.">
+      <figcaption>Decision models are fast and easy to calibrate; autoregressive CoT models reason well but are verbose and overconfident. A calibrated ontology combines compact reasoning with honest confidence.</figcaption>
+    </figure>
+
+    <table>
+      <thead>
+        <tr><th>Approach</th><th>Typical length</th><th>Multi-step reasoning</th><th>Confidence quality</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Decision model (System 1)</td><td>~2–4 tokens</td><td>Limited</td><td>High (easy to calibrate)</td></tr>
+        <tr><td>Autoregressive prose CoT</td><td>150–400+ tokens</td><td>Strong</td><td>Often overconfident</td></tr>
+        <tr><td>Calibrated ontology (<code>NeuroSym-system2</code>)</td><td>~29–37 tokens</td><td>Strong &amp; auditable</td><td>Calibrated (<code>T* = 4.0</code>)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>How to get both: an ontology model with calibration</h2>
+
+    <p>You do not have to abandon autoregressive models to get reliable confidence, and you do not have to abandon calibration to get step-by-step reasoning. The bridge is to replace rambling English prose with a <strong>compact symbolic ontology trace</strong>, and then calibrate the probability of the final answer.</p>
+
+    <p>That is the design behind <a href="https://huggingface.co/bipul22/NeuroSym-system2" rel="noopener">NeuroSym-system2</a>. Instead of writing an essay, the model emits 2 to 4 compressed ontology tags inside <code>&lt;think&gt;</code> tags, followed by a clean label inside <code>&lt;answer&gt;</code> tags:</p>
+
+    <pre><code>&lt;think&gt;[CLASS:Canine] [PART:Floppy_Ears] [ATTR:Tri_Color_Coat]&lt;/think&gt;&lt;answer&gt;beagle&lt;/answer&gt;</code></pre>
+
+    <p>Notice what this buys you. The model still uses autoregressive decoding to inspect visual evidence step by step, so it keeps the reasoning advantage. Yet the trace is only about <code>29–37</code> tokens long, grounded in a formal LinkML visual taxonomy (<code>is_a</code>, <code>has_part</code>, <code>has_attribute</code>), and easy to check with code.</p>
+
+    <h3>How NeuroSym-system2 was trained</h3>
+
+    <p>I built <a href="https://huggingface.co/bipul22/NeuroSym-system2" rel="noopener">NeuroSym-system2</a> as a lightweight attention <strong>LoRA</strong> adapter on top of <code>google/gemma-4-26B-A4B-it</code>. A LoRA adapter trains only a tiny slice of extra weights — here just <code>0.386%</code> of the model (<code>11.49M</code> parameters) — while keeping the base model frozen.</p>
+
+    <p>To teach the model to produce accurate, concise ontology traces, I post-trained it for <code>240</code> steps with multimodal <strong>GRPO</strong> (Group Relative Policy Optimization) on <code>955</code> public images from three visual-taxonomy datasets (<code>DTD</code>, <code>Oxford-IIIT Pet</code>, and <code>Food-101</code>). Each sampled response was scored with three simple Python rewards:</p>
+
+    <ul>
+      <li><strong>Exact answer match (<code>+1.0</code>):</strong> Did the final <code>&lt;answer&gt;</code> match the true label?</li>
+      <li><strong>Ontology edge validity (<code>+0.3</code>):</strong> Did the <code>[CLASS]</code>, <code>[PART]</code>, and <code>[ATTR]</code> tags follow valid LinkML taxonomy rules?</li>
+      <li><strong>Conciseness penalty:</strong> Keep the symbolic trace short once the answer is right.</li>
+    </ul>
+
+    <p>The adapter also supports two modes at inference time: <code>standard</code> mode (a direct <code>~2–4</code> token answer for easy lookups) and <code>ontology</code> mode (the <code>~29–37</code> token symbolic trace for harder reasoning).</p>
+
+    <h2>What calibration does — in five lines of code</h2>
+
+    <p>An ontology takes care of structured reasoning. <strong>Calibration</strong> takes care of honesty.</p>
+
+    <p>A model is well calibrated when its stated probability matches how often it is actually right. If a calibrated model says it is <code>75%</code> confident across 100 images, it should be right on roughly 75 of them. We measure the gap between claimed confidence and true accuracy with <strong>Expected Calibration Error (ECE)</strong> — lower is better.</p>
+
+    <p>Because modern neural networks tend to output overly sharp probabilities, we apply <strong>temperature scaling</strong> after quantization. We take the average log-probability of the tokens inside <code>&lt;answer&gt;...&lt;/answer&gt;</code>, convert it to a logit, divide by a fitted temperature <code>T* = 4.0</code>, and map it back to a probability between 0 and 1:</p>
+
+    <pre><code>def calibrate_confidence(mean_answer_logprob: float, temperature: float = 4.0) -> float:
+    p_raw = min(max(math.exp(mean_answer_logprob), 1e-6), 1.0 - 1e-6)
+    logit = math.log(p_raw / (1.0 - p_raw))
+    z = max(-30.0, min(30.0, logit / temperature))
+    return round(1.0 / (1.0 + math.exp(-z)), 4)</code></pre>
+
+    <p>Dividing by <code>T* = 4.0</code> does not change which answer the model picks. It simply softens extreme overconfidence so downstream software can set reliable thresholds — for example, auto-accepting high-confidence answers and routing low-confidence ones to a human reviewer.</p>
+
+    <h2>What the public benchmarks show</h2>
+
+    <p>On <code>104</code> held-out images from the three public visual-taxonomy datasets (<code>DTD</code>, <code>Oxford Pets</code>, and <code>Food-101</code>), <a href="https://huggingface.co/bipul22/NeuroSym-system2" rel="noopener">NeuroSym-system2</a> improved both accuracy and calibration over the base <code>Gemma 4 26B-A4B</code> (AWQ-4bit) model at the same ~37-token budget:</p>
+
+    <ul>
+      <li><strong>Exact Match:</strong> <code>45.19%</code> → <code>47.12%</code> (<code>+1.93%</code>)</li>
+      <li><strong>Format Compliance:</strong> <code>94.23%</code> → <code>95.19%</code></li>
+      <li><strong>Calibrated ECE (<code>T* = 4.0</code>):</strong> <code>0.348</code> → <code>0.330</code> (NLL <code>1.000</code> → <code>0.972</code>)</li>
+    </ul>
+
+    <p>More importantly, we evaluated both <code>standard</code> mode and <code>ontology</code> mode on five public vision-language benchmarks (<code>250</code> stratified samples each): <code>MMStar</code> (general multimodal reasoning), <code>AI2D</code> (diagram and part reasoning), <code>ScienceQA</code> (scientific taxonomy), <code>POPE</code> (object hallucination), and <code>GQA</code> (compositional scene graphs).</p>
+
+    <table>
+      <thead>
+        <tr><th>Benchmark</th><th>Mode</th><th>Base Acc</th><th>NeuroSym Acc</th><th>Base ECE</th><th>NeuroSym ECE</th><th>Avg Tokens</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>MMStar</td><td>standard</td><td>45.60%</td><td>45.20%</td><td>0.331</td><td>0.333</td><td>4.4</td></tr>
+        <tr><td>MMStar</td><td>ontology</td><td>58.00%</td><td><strong>58.80%</strong></td><td>0.251</td><td>0.251</td><td>36.4</td></tr>
+        <tr><td>AI2D</td><td>standard</td><td>74.00%</td><td>75.20%</td><td>0.110</td><td>0.104</td><td>2.2</td></tr>
+        <tr><td>AI2D</td><td>ontology</td><td>76.40%</td><td><strong>77.20%</strong></td><td>0.127</td><td>0.123</td><td>35.8</td></tr>
+        <tr><td>ScienceQA</td><td>standard</td><td>89.60%</td><td>89.60%</td><td>0.062</td><td><strong>0.053</strong></td><td>2.1</td></tr>
+        <tr><td>ScienceQA</td><td>ontology</td><td>86.00%</td><td>87.20%</td><td>0.044</td><td><strong>0.036</strong></td><td>34.6</td></tr>
+        <tr><td>POPE</td><td>standard</td><td>78.80%</td><td><strong>79.20%</strong></td><td>0.171</td><td>0.166</td><td>2.0</td></tr>
+        <tr><td>POPE</td><td>ontology</td><td>80.00%</td><td>78.80%</td><td>0.167</td><td>0.167</td><td>29.2</td></tr>
+        <tr><td>GQA</td><td>standard</td><td>52.40%</td><td><strong>54.40%</strong></td><td>0.214</td><td>0.197</td><td>2.9</td></tr>
+        <tr><td>GQA</td><td>ontology</td><td>53.60%</td><td><strong>54.40%</strong></td><td>0.218</td><td>0.210</td><td>29.4</td></tr>
+      </tbody>
+    </table>
+
+    <p>Two patterns stand out from the table. First, on hard perception and diagram reasoning, <code>ontology</code> mode delivers a large jump over direct <code>standard</code> answering — <code>+13.6%</code> on <code>MMStar</code> (<code>58.80%</code> vs. <code>45.20%</code>) and <code>+2.0%</code> on <code>AI2D</code> (<code>77.20%</code> vs. <code>75.20%</code>) — while beating the base model in accuracy and maintaining or lowering ECE.</p>
+
+    <p>Second, ontology mode is not a silver bullet for every question. On simpler yes/no hallucination checks (<code>POPE</code>) or direct textbook recall (<code>ScienceQA</code>), fast <code>standard</code> mode (<code>~2</code> tokens) stayed as strong or slightly stronger than <code>ontology</code> mode, though <code>ontology</code> mode still achieved the lowest calibration error on <code>ScienceQA</code> (<code>0.036</code> ECE). Having both modes in one lightweight adapter lets you route easy questions to fast mode and hard questions to ontology mode.</p>
+
+    <h2>Honest limits</h2>
+
+    <p>This adapter is a compact proof of concept, not a massive pre-training run. It was post-trained on <code>955</code> randomly sampled public images for <code>240</code> GRPO steps, so larger datasets and domain-specific reward tuning still have plenty of room to push accuracy higher.</p>
+
+    <p>Also, an ontology is only as good as its vocabulary. If you apply this pattern to a specialized field — such as industrial inspection, botany, or medical imaging — you need to supply that domain’s concepts and part/attribute rules in the prompt or run a short domain-specific GRPO adaptation.</p>
+
+    <h2>Try it yourself</h2>
+
+    <p>The adapter weights, calibration config (<code>calibration.json</code>), and a standalone Python client (<code>quickstart.py</code>) are public at <a href="https://huggingface.co/bipul22/NeuroSym-system2" rel="noopener">huggingface.co/bipul22/NeuroSym-system2</a>. You can serve it directly with vLLM on top of the 4-bit AWQ base model:</p>
+
+    <pre><code>vllm serve cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit \
+  --enable-prefix-caching \
+  --enable-lora --max-lora-rank 32 \
+  --lora-modules NeuroSym-system2=bipul22/NeuroSym-system2 \
+  --port 8100</code></pre>
+
+    <p>Then run the quickstart client to get both the compact ontology trace and its calibrated confidence score:</p>
+
+    <pre><code>python quickstart.py --image path/to/image.jpg --question "Identify the object shown."</code></pre>
+
+    <p>We do not have to choose between AI that thinks and AI that knows what it does not know. Pairing a simple ontology with temperature calibration gives you compact, auditable reasoning and honest probabilities in the same model. If you try this on your own taxonomy or spot ways to improve it, write to me at <a href="mailto:bippthk22@gmail.com">bippthk22@gmail.com</a>.</p>
+
+    <footer class="post-foot">
+      <p>Written by Dr. Bipul Kumar. Questions or corrections: <a href="mailto:bippthk22@gmail.com">bippthk22@gmail.com</a>.</p>
+      <p><a href="../">More writing</a></p>
+    </footer>
+  </article>
+  <footer>© 2026 Bipul Kumar</footer>
+</div>
+</body>
+</html>
